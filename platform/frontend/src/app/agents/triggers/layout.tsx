@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Mail } from "lucide-react";
+import { Bot, Mail, MessageCircle } from "lucide-react";
 import { useMemo } from "react";
 import { PageLayout } from "@/components/page-layout";
 import { useHasPermissions } from "@/lib/auth/auth.query";
@@ -53,6 +53,7 @@ export default function AgentTriggersLayout({
   const {
     msTeams: msTeamsActive,
     slack: slackActive,
+    whatsapp: whatsappActive,
     email: emailActive,
     a2a: a2aActive,
   } = useTriggerStatuses();
@@ -82,6 +83,17 @@ export default function AgentTriggersLayout({
         active: slackActive,
       },
       {
+        label: (
+          <TabLabel
+            icon={MessageCircle}
+            label="WhatsApp"
+            active={whatsappActive}
+          />
+        ),
+        href: "/agents/triggers/whatsapp",
+        active: whatsappActive,
+      },
+      {
         label: <TabLabel icon={Mail} label="Email" active={emailActive} />,
         href: "/agents/triggers/email",
         active: emailActive,
@@ -97,7 +109,7 @@ export default function AgentTriggersLayout({
         active: a2aActive,
       },
     ];
-  }, [msTeamsActive, slackActive, emailActive, a2aActive]);
+  }, [msTeamsActive, slackActive, whatsappActive, emailActive, a2aActive]);
 
   if (canReadTriggers === false) {
     return null;

@@ -22,6 +22,7 @@ import type {
   ChatOpsProvider,
   ChatOpsProviderType,
   IncomingChatMessage,
+  WhatsAppPhoneNumberMapping,
 } from "@/types";
 import type { InteractionSource } from "../../../../shared";
 import {
@@ -49,6 +50,7 @@ import {
 import MSTeamsProvider from "./ms-teams-provider";
 import SlackProvider from "./slack-provider";
 import { errorMessage, isSlackDmChannel } from "./utils";
+import WhatsAppProvider from "./whatsapp-provider";
 
 /**
  * ChatOps Manager - handles chatops provider lifecycle and message processing
@@ -57,6 +59,7 @@ import { errorMessage, isSlackDmChannel } from "./utils";
 export class ChatOpsManager {
   private msTeamsProvider: MSTeamsProvider | null = null;
   private slackProvider: SlackProvider | null = null;
+  private whatsAppProvider: WhatsAppProvider | null = null;
   private cleanupInterval: ReturnType<typeof setInterval> | null = null;
   private readonly a2aManager: A2AManager;
 
@@ -74,6 +77,10 @@ export class ChatOpsManager {
     return this.slackProvider;
   }
 
+  getWhatsAppProvider(): WhatsAppProvider | null {
+    return this.whatsAppProvider;
+  }
+
   getChatOpsProvider(
     providerType: ChatOpsProviderType,
   ): ChatOpsProvider | null {
@@ -82,6 +89,8 @@ export class ChatOpsManager {
         return this.getMSTeamsProvider();
       case "slack":
         return this.getSlackProvider();
+      case "whatsapp":
+        return this.getWhatsAppProvider();
     }
   }
 
@@ -140,7 +149,8 @@ export class ChatOpsManager {
   isAnyProviderConfigured(): boolean {
     return (
       (this.msTeamsProvider?.isConfigured() ?? false) ||
-      (this.slackProvider?.isConfigured() ?? false)
+      (this.slackProvider?.isConfigured() ?? false) ||
+      (this.whatsAppProvider?.isConfigured() ?? false)
     );
   }
 
@@ -226,7 +236,7 @@ export class ChatOpsManager {
 
     // Load configs from DB (the single source of truth)
     // Errors are caught individually so a single broken config doesn't prevent other providers from initializing
-    const [msTeamsConfig, slackConfig] = await Promise.all([
+    const [msTeamsConfig, slackConfig, whatsAppConfig] = await Promise.all([
       ChatOpsConfigModel.getMsTeamsConfig().catch((error) => {
         logger.error(
           { error: error instanceof Error ? error.message : String(error) },
@@ -238,6 +248,13 @@ export class ChatOpsManager {
         logger.error(
           { error: error instanceof Error ? error.message : String(error) },
           "[ChatOps] Failed to load Slack config, skipping",
+        );
+        return null;
+      }),
+      ChatOpsConfigModel.getWhatsAppConfig().catch((error) => {
+        logger.error(
+          { error: error instanceof Error ? error.message : String(error) },
+          "[ChatOps] Failed to load WhatsApp config, skipping",
         );
         return null;
       }),
@@ -254,6 +271,10 @@ export class ChatOpsManager {
       // access manager capabilities (e.g., getAccessibleChatopsAgents for slash commands)
       this.slackProvider.setEventHandler(this);
     }
+    if (whatsAppConfig) {
+      this.whatsAppProvider = new WhatsAppProvider(whatsAppConfig);
+      this.whatsAppProvider.setEventHandler(this);
+    }
 
     if (!this.isAnyProviderConfigured()) {
       return;
@@ -262,6 +283,7 @@ export class ChatOpsManager {
     const providers: { name: string; provider: ChatOpsProvider | null }[] = [
       { name: "MS Teams", provider: this.msTeamsProvider },
       { name: "Slack", provider: this.slackProvider },
+      { name: "WhatsApp", provider: this.whatsAppProvider },
     ];
 
     for (const { name, provider } of providers) {
@@ -313,6 +335,10 @@ export class ChatOpsManager {
     if (this.slackProvider) {
       await this.slackProvider.cleanup();
       this.slackProvider = null;
+    }
+    if (this.whatsAppProvider) {
+      await this.whatsAppProvider.cleanup();
+      this.whatsAppProvider = null;
     }
     this.stopCleanupInterval();
   }
@@ -547,7 +573,10 @@ export class ChatOpsManager {
     const organizationId = await getDefaultOrganizationId();
 
     // Create or update binding
-    const isDm = isSlackDmChannel(selection.channelId);
+    const isDm = isDmChannelForProvider(
+      provider.providerId,
+      selection.channelId,
+    );
     const channelName = isDm
       ? `Direct Message - ${senderEmail}`
       : await provider.getChannelName(selection.channelId);
@@ -1189,6 +1218,7 @@ export class ChatOpsManager {
   private async seedConfigFromEnvVars(): Promise<void> {
     await this.seedMsTeamsConfigFromEnvVars();
     await this.seedSlackConfigFromEnvVars();
+    await this.seedWhatsAppConfigFromEnvVars();
   }
 
   private async seedMsTeamsConfigFromEnvVars(): Promise<void> {
@@ -1257,6 +1287,45 @@ export class ChatOpsManager {
       logger.error(
         { error: errorMessage(error) },
         "[ChatOps] Failed to seed Slack config from env vars",
+      );
+    }
+  }
+
+  private async seedWhatsAppConfigFromEnvVars(): Promise<void> {
+    try {
+      const existing = await ChatOpsConfigModel.getWhatsAppConfig();
+      if (existing) return;
+
+      const accessToken =
+        process.env.ARCHESTRA_CHATOPS_WHATSAPP_ACCESS_TOKEN || "";
+      const appSecret = process.env.ARCHESTRA_CHATOPS_WHATSAPP_APP_SECRET || "";
+      const verifyToken =
+        process.env.ARCHESTRA_CHATOPS_WHATSAPP_VERIFY_TOKEN || "";
+      const phoneNumberId =
+        process.env.ARCHESTRA_CHATOPS_WHATSAPP_PHONE_NUMBER_ID || "";
+      if (!accessToken || !appSecret || !verifyToken || !phoneNumberId) {
+        return;
+      }
+
+      await ChatOpsConfigModel.saveWhatsAppConfig({
+        enabled: process.env.ARCHESTRA_CHATOPS_WHATSAPP_ENABLED === "true",
+        accessToken,
+        appSecret,
+        verifyToken,
+        phoneNumberId,
+        businessAccountId:
+          process.env.ARCHESTRA_CHATOPS_WHATSAPP_BUSINESS_ACCOUNT_ID || "",
+        graphApiVersion:
+          process.env.ARCHESTRA_CHATOPS_WHATSAPP_GRAPH_API_VERSION || "v23.0",
+        phoneNumberMappings: parseWhatsAppPhoneMappingsFromEnv(
+          process.env.ARCHESTRA_CHATOPS_WHATSAPP_PHONE_NUMBER_MAPPINGS,
+        ),
+      });
+      logger.info("[ChatOps] Seeded WhatsApp config from env vars to DB");
+    } catch (error) {
+      logger.error(
+        { error: errorMessage(error) },
+        "[ChatOps] Failed to seed WhatsApp config from env vars",
       );
     }
   }
@@ -1502,8 +1571,7 @@ export class ChatOpsManager {
         ...buildAttachmentsMessageParts(message.attachments || []),
       ],
     });
-    const source: InteractionSource =
-      provider.providerId === "slack" ? "chatops:slack" : "chatops:ms-teams";
+    const source = getChatOpsInteractionSource(provider.providerId);
     const systemParams = {
       sessionId,
       source,
@@ -1692,10 +1760,7 @@ export class ChatOpsManager {
             decision.channelId,
             originalMessage.threadId,
           ),
-          source:
-            provider.providerId === "slack"
-              ? "chatops:slack"
-              : "chatops:ms-teams",
+          source: getChatOpsInteractionSource(provider.providerId),
         },
       });
 
@@ -1783,6 +1848,62 @@ export function buildChatOpsSessionId(
 // Prometheus exemplar labels allow 128 UTF-8 chars total (keys + values).
 // traceID (7+32) + spanID (6+16) = 61; remaining for sessionID key (9) + value = 58.
 const MAX_SESSION_ID_LENGTH = 58;
+
+function getChatOpsInteractionSource(
+  providerId: ChatOpsProviderType,
+): InteractionSource {
+  switch (providerId) {
+    case "slack":
+      return "chatops:slack";
+    case "ms-teams":
+      return "chatops:ms-teams";
+    case "whatsapp":
+      return "chatops:whatsapp";
+  }
+}
+
+function isDmChannelForProvider(
+  providerId: ChatOpsProviderType,
+  channelId: string,
+): boolean {
+  switch (providerId) {
+    case "slack":
+      return isSlackDmChannel(channelId);
+    case "whatsapp":
+      return true;
+    case "ms-teams":
+      return false;
+  }
+}
+
+function parseWhatsAppPhoneMappingsFromEnv(
+  value?: string,
+): WhatsAppPhoneNumberMapping[] {
+  if (!value?.trim()) return [];
+
+  try {
+    const parsed = JSON.parse(value) as WhatsAppPhoneNumberMapping[];
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (mapping) => mapping.phoneNumber?.trim() && mapping.email?.trim(),
+      );
+    }
+  } catch {
+    // Fall through to comma-separated parsing.
+  }
+
+  return value
+    .split(",")
+    .map((entry) => {
+      const [phoneNumber, email, name] = entry.split(":");
+      return {
+        phoneNumber: phoneNumber?.trim() ?? "",
+        email: email?.trim() ?? "",
+        name: name?.trim() || undefined,
+      };
+    })
+    .filter((mapping) => mapping.phoneNumber && mapping.email);
+}
 
 function stripThinkingBlocks(text: string): string {
   return text.replace(/<thinking>[\s\S]*?<\/thinking>/gi, "").trim();

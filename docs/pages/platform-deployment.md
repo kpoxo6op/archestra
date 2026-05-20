@@ -1102,6 +1102,39 @@ See [Slack](/docs/platform-slack) for setup instructions.
   - Starts with `xapp-`
   - Generated in: Basic Information page → App-Level Tokens (with `connections:write` scope)
 
+#### WhatsApp
+
+See [WhatsApp](/docs/platform-whatsapp) for setup instructions.
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_ENABLED`** - Enable WhatsApp integration.
+  - Default: `false`
+  - Set to `true` to enable the WhatsApp chatops provider
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_ACCESS_TOKEN`** - Meta access token for WhatsApp Cloud API.
+  - Required when: `ARCHESTRA_CHATOPS_WHATSAPP_ENABLED=true`
+  - Use a token that can read the phone number and send messages
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_APP_SECRET`** - Meta app secret.
+  - Required for webhook signature verification
+  - Keep this value secure; do not commit it to version control
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_VERIFY_TOKEN`** - Webhook verify token.
+  - Required for Meta webhook setup
+  - Must match the verify token configured in Meta App Dashboard
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_PHONE_NUMBER_ID`** - WhatsApp Cloud API phone number ID.
+  - Required when: `ARCHESTRA_CHATOPS_WHATSAPP_ENABLED=true`
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_BUSINESS_ACCOUNT_ID`** - WhatsApp Business Account ID.
+  - Optional but useful for identifying the connected account
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_GRAPH_API_VERSION`** - Meta Graph API version.
+  - Default: `v23.0`
+
+- **`ARCHESTRA_CHATOPS_WHATSAPP_PHONE_NUMBER_MAPPINGS`** - Optional phone-to-email user mappings.
+  - Accepts JSON or comma-separated `phone:email:name` entries
+  - Example: `[{"phoneNumber":"+15551234567","email":"user@example.com","name":"User"}]`
+
 ### Knowledge Base Configuration
 
 These environment variables configure the [Knowledge Base](/docs/platform-knowledge-bases). Knowledge Bases use a built-in RAG stack powered by pgvector for document chunking, embedding, and hybrid search.

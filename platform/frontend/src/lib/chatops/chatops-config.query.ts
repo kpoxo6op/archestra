@@ -78,3 +78,43 @@ export function useUpdateSlackChatOpsConfig() {
     },
   });
 }
+
+export function useUpdateWhatsAppChatOpsConfig() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (
+      body: NonNullable<
+        archestraApiTypes.UpdateWhatsAppChatOpsConfigData["body"]
+      >,
+    ) => {
+      const { data, error } = await archestraApiSdk.updateWhatsAppChatOpsConfig(
+        {
+          body,
+        },
+      );
+      if (error) {
+        handleApiError(error);
+        return null;
+      }
+      if (data?.success) {
+        await archestraApiSdk
+          .refreshChatOpsChannelDiscovery({ body: { provider: "whatsapp" } })
+          .catch(() => {});
+      }
+      return data ?? null;
+    },
+    onSuccess: (data) => {
+      if (!data?.success) {
+        return;
+      }
+      toast.success("WhatsApp configuration updated");
+      queryClient.invalidateQueries({ queryKey: ["chatops", "status"] });
+      queryClient.invalidateQueries({ queryKey: ["chatops", "bindings"] });
+    },
+    onError: (error) => {
+      console.error("WhatsApp config update error:", error);
+      toast.error("Failed to update WhatsApp configuration");
+    },
+  });
+}

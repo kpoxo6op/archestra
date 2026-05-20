@@ -1,4 +1,4 @@
-export type ChatOpsProvider = "slack" | "ms-teams";
+export type ChatOpsProvider = "slack" | "ms-teams" | "whatsapp";
 
 export interface ProviderConfig {
   provider: ChatOpsProvider;
@@ -7,6 +7,7 @@ export interface ProviderConfig {
   webhookPath: string;
   docsUrl: string | null;
   slashCommand: string;
+  assignmentHint?: string;
   buildDeepLink: (binding: {
     channelId: string;
     channelName?: string | null;

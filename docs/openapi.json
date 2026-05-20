@@ -75139,6 +75139,247 @@
         }
       }
     },
+    "/api/webhooks/chatops/whatsapp": {
+      "get": {
+        "tags": [
+          "ChatOps Webhooks"
+        ],
+        "description": "WhatsApp Cloud API webhook verification endpoint",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "hub.mode",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "hub.verify_token",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "hub.challenge",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChatOps Webhooks"
+        ],
+        "description": "WhatsApp Cloud API webhook endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/chatops/status": {
       "get": {
         "operationId": "getChatOpsStatus",
@@ -75163,7 +75404,8 @@
                             "type": "string",
                             "enum": [
                               "ms-teams",
-                              "slack"
+                              "slack",
+                              "whatsapp"
                             ]
                           },
                           "displayName": {
@@ -75199,6 +75441,43 @@
                                   "webhook",
                                   "socket"
                                 ]
+                              },
+                              "accessToken": {
+                                "type": "string"
+                              },
+                              "phoneNumberId": {
+                                "type": "string"
+                              },
+                              "businessAccountId": {
+                                "type": "string"
+                              },
+                              "verifyToken": {
+                                "type": "string"
+                              },
+                              "graphApiVersion": {
+                                "type": "string"
+                              },
+                              "phoneNumberMappings": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "phoneNumber": {
+                                      "type": "string"
+                                    },
+                                    "email": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "phoneNumber",
+                                    "email"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               }
                             },
                             "additionalProperties": false
@@ -75486,7 +75765,8 @@
               "type": "string",
               "enum": [
                 "ms-teams",
-                "slack"
+                "slack",
+                "whatsapp"
               ]
             },
             "in": "query",
@@ -75594,7 +75874,8 @@
                             "type": "string",
                             "enum": [
                               "ms-teams",
-                              "slack"
+                              "slack",
+                              "whatsapp"
                             ]
                           },
                           "channelId": {
@@ -76045,7 +76326,8 @@
                         "type": "string",
                         "enum": [
                           "ms-teams",
-                          "slack"
+                          "slack",
+                          "whatsapp"
                         ]
                       },
                       "channelId": {
@@ -76680,7 +76962,8 @@
                       "type": "string",
                       "enum": [
                         "ms-teams",
-                        "slack"
+                        "slack",
+                        "whatsapp"
                       ]
                     },
                     "channelId": {
@@ -77001,7 +77284,8 @@
                     "type": "string",
                     "enum": [
                       "ms-teams",
-                      "slack"
+                      "slack",
+                      "whatsapp"
                     ]
                   },
                   "agentId": {
@@ -77039,7 +77323,8 @@
                       "type": "string",
                       "enum": [
                         "ms-teams",
-                        "slack"
+                        "slack",
+                        "whatsapp"
                       ]
                     },
                     "channelId": {
@@ -77938,6 +78223,337 @@
         }
       }
     },
+    "/api/chatops/config/whatsapp": {
+      "put": {
+        "operationId": "updateWhatsAppChatOpsConfig",
+        "tags": [
+          "ChatOps"
+        ],
+        "description": "Update WhatsApp chatops configuration\n\nAuthentication:\n\nRequired. Use an authenticated browser session or send your Archestra API key in the `Authorization` header.\n\nAuthorization:\n\nNone (no additional RBAC permission required)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "accessToken": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "appSecret": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "verifyToken": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "businessAccountId": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "graphApiVersion": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "pattern": "^v\\d+\\.\\d+$"
+                  },
+                  "phoneNumberMappings": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "phoneNumber": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 256,
+                          "format": "email",
+                          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 256
+                        }
+                      },
+                      "required": [
+                        "phoneNumber",
+                        "email"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_validation_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_authentication_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_authorization_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_not_found_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_conflict_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "api_internal_server_error"
+                          ]
+                        },
+                        "internal_code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-required-permissions": {
+          "kind": "none",
+          "note": "None (no additional RBAC permission required)",
+          "permissions": []
+        }
+      }
+    },
     "/api/chatops/channel-discovery/refresh": {
       "post": {
         "operationId": "refreshChatOpsChannelDiscovery",
@@ -77956,7 +78572,8 @@
                     "type": "string",
                     "enum": [
                       "ms-teams",
-                      "slack"
+                      "slack",
+                      "whatsapp"
                     ]
                   }
                 },
@@ -83150,6 +83767,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -83560,6 +84178,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -84393,6 +85012,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -84917,6 +85537,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -85327,6 +85948,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -85737,6 +86359,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -87859,6 +88482,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -88269,6 +88893,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -88679,6 +89304,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -89089,6 +89715,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -89499,6 +90126,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -89909,6 +90537,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -90319,6 +90948,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -90718,6 +91348,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -91117,6 +91748,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -91527,6 +92159,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -91937,6 +92570,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -92347,6 +92981,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -92757,6 +93392,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -93393,6 +94029,7 @@
                                   "chat:compaction",
                                   "chatops:slack",
                                   "chatops:ms-teams",
+                                  "chatops:whatsapp",
                                   "email",
                                   "schedule-trigger",
                                   "knowledge:embedding",
@@ -94504,6 +95141,7 @@
                 "chat:compaction",
                 "chatops:slack",
                 "chatops:ms-teams",
+                "chatops:whatsapp",
                 "email",
                 "schedule-trigger",
                 "knowledge:embedding",
@@ -94610,6 +95248,7 @@
                               "chat:compaction",
                               "chatops:slack",
                               "chatops:ms-teams",
+                              "chatops:whatsapp",
                               "email",
                               "schedule-trigger",
                               "knowledge:embedding",
@@ -94628,6 +95267,7 @@
                                 "chat:compaction",
                                 "chatops:slack",
                                 "chatops:ms-teams",
+                                "chatops:whatsapp",
                                 "email",
                                 "schedule-trigger",
                                 "knowledge:embedding",
@@ -95699,6 +96339,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -96109,6 +96750,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -96942,6 +97584,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -97466,6 +98109,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -97876,6 +98520,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -98286,6 +98931,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -100408,6 +101054,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -100818,6 +101465,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -101228,6 +101876,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -101638,6 +102287,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -102048,6 +102698,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -102458,6 +103109,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -102868,6 +103520,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -103267,6 +103920,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -103666,6 +104320,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -104076,6 +104731,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -104486,6 +105142,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -104896,6 +105553,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -105306,6 +105964,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",
@@ -105942,6 +106601,7 @@
                             "chat:compaction",
                             "chatops:slack",
                             "chatops:ms-teams",
+                            "chatops:whatsapp",
                             "email",
                             "schedule-trigger",
                             "knowledge:embedding",

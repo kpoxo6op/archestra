@@ -341,12 +341,16 @@ export function ChannelsSection({
           New channels appear after adding the bot to a channel and the first
           interaction with it.
           <br />
-          Then, assign a default agent to each channel you want {appName} bot to
-          reply in. Use the Assign button below or{" "}
-          <code className="bg-muted px-1 py-0.5 rounded text-xs">
-            {providerConfig.slashCommand}
-          </code>{" "}
-          in {providerConfig.providerLabel}.{" "}
+          {providerConfig.assignmentHint ?? (
+            <>
+              Then, assign a default agent to each channel you want {appName}{" "}
+              bot to reply in. Use the Assign button below or{" "}
+              <code className="bg-muted px-1 py-0.5 rounded text-xs">
+                {providerConfig.slashCommand}
+              </code>{" "}
+              in {providerConfig.providerLabel}.{" "}
+            </>
+          )}
         </p>
       </div>
 

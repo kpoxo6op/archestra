@@ -24,7 +24,9 @@ export function ChannelsEmptyState({
   const message =
     provider === "slack"
       ? "Add the bot to a channel, send a message, and wait for a reply."
-      : "Mention @archestra in a channel and wait for a reply.";
+      : provider === "whatsapp"
+        ? "Map a phone number to a user, send a WhatsApp message, and wait for a reply."
+        : "Mention @archestra in a channel and wait for a reply.";
 
   return (
     <Empty>

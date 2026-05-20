@@ -105,8 +105,67 @@ describe("ChatOpsConfigModel", () => {
     });
   });
 
+  describe("WhatsApp config", () => {
+    test("returns null when no config exists", async () => {
+      const result = await ChatOpsConfigModel.getWhatsAppConfig();
+      expect(result).toBeNull();
+    });
+
+    test("saves and retrieves WhatsApp config with defaults", async () => {
+      const whatsAppConfig = {
+        enabled: true,
+        accessToken: "test-access-token",
+        appSecret: "test-app-secret",
+        verifyToken: "test-verify-token",
+        phoneNumberId: "1234567890",
+        businessAccountId: "9876543210",
+        phoneNumberMappings: [
+          {
+            phoneNumber: "+15551234567",
+            email: "user@example.com",
+            name: "Test User",
+          },
+        ],
+      };
+
+      await ChatOpsConfigModel.saveWhatsAppConfig(whatsAppConfig);
+      const result = await ChatOpsConfigModel.getWhatsAppConfig();
+
+      expect(result).toEqual({
+        ...whatsAppConfig,
+        graphApiVersion: "v23.0",
+      });
+    });
+
+    test("updates existing WhatsApp config", async () => {
+      const initial = {
+        enabled: true,
+        accessToken: "token-1",
+        appSecret: "secret-1",
+        verifyToken: "verify-1",
+        phoneNumberId: "phone-1",
+        businessAccountId: "",
+        graphApiVersion: "v23.0",
+        phoneNumberMappings: [],
+      };
+
+      await ChatOpsConfigModel.saveWhatsAppConfig(initial);
+
+      const updated = {
+        ...initial,
+        enabled: false,
+        accessToken: "token-2",
+      };
+
+      await ChatOpsConfigModel.saveWhatsAppConfig(updated);
+      const result = await ChatOpsConfigModel.getWhatsAppConfig();
+
+      expect(result).toEqual(updated);
+    });
+  });
+
   describe("independent storage", () => {
-    test("MS Teams and Slack configs are stored independently", async () => {
+    test("MS Teams, Slack, and WhatsApp configs are stored independently", async () => {
       const msTeamsConfig = {
         enabled: true,
         appId: "teams-app",
@@ -124,11 +183,26 @@ describe("ChatOpsConfigModel", () => {
         appId: "SLACK123",
       };
 
+      const whatsAppConfig = {
+        enabled: true,
+        accessToken: "whatsapp-token",
+        appSecret: "whatsapp-secret",
+        verifyToken: "whatsapp-verify",
+        phoneNumberId: "1234567890",
+        businessAccountId: "0987654321",
+        graphApiVersion: "v23.0",
+        phoneNumberMappings: [
+          { phoneNumber: "+15551234567", email: "wa@example.com" },
+        ],
+      };
+
       await ChatOpsConfigModel.saveMsTeamsConfig(msTeamsConfig);
       await ChatOpsConfigModel.saveSlackConfig(slackConfig);
+      await ChatOpsConfigModel.saveWhatsAppConfig(whatsAppConfig);
 
       const teams = await ChatOpsConfigModel.getMsTeamsConfig();
       const slack = await ChatOpsConfigModel.getSlackConfig();
+      const whatsApp = await ChatOpsConfigModel.getWhatsAppConfig();
 
       expect(teams).toEqual(msTeamsConfig);
       expect(slack).toEqual({
@@ -136,6 +210,7 @@ describe("ChatOpsConfigModel", () => {
         connectionMode: "webhook",
         appLevelToken: "",
       });
+      expect(whatsApp).toEqual(whatsAppConfig);
     });
   });
 });

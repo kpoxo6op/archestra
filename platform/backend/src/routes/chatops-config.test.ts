@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import { ChatOpsConfigModel } from "@/models";
 import { createFastifyInstance } from "@/server";
 import { beforeEach, describe, expect, test } from "@/test";
@@ -13,6 +13,8 @@ vi.mock("@/agents/chatops/chatops-manager", () => ({
     reinitialize: reinitializeMock,
     getMSTeamsProvider: vi.fn(() => null),
     getSlackProvider: vi.fn(() => null),
+    getWhatsAppProvider: vi.fn(() => null),
+    getChatOpsProvider: vi.fn(() => null),
     processMessage: vi.fn(),
     getAccessibleChatopsAgents: vi.fn(),
   },
@@ -35,6 +37,10 @@ vi.mock("@slack/web-api", () => ({
     };
   },
 }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("PUT /api/chatops/config/ms-teams", () => {
   beforeEach(() => {
@@ -145,6 +151,162 @@ describe("PUT /api/chatops/config/slack", () => {
     });
 
     expect(reinitializeMock).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+});
+
+describe("PUT /api/chatops/config/whatsapp", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        text: () => Promise.resolve(JSON.stringify({ id: "1234567890" })),
+      }),
+    );
+  });
+
+  test("saves config to DB and reinitializes", async () => {
+    const app = createFastifyInstance();
+    await app.register(chatopsRoutes);
+
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/chatops/config/whatsapp",
+      payload: {
+        enabled: true,
+        accessToken: "wa-access-token",
+        appSecret: "wa-app-secret",
+        verifyToken: "wa-verify-token",
+        phoneNumberId: "1234567890",
+        businessAccountId: "0987654321",
+        graphApiVersion: "v23.0",
+        phoneNumberMappings: [
+          {
+            phoneNumber: "+15551234567",
+            email: "user@example.com",
+            name: "Test User",
+          },
+        ],
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ success: true });
+
+    const dbConfig = await ChatOpsConfigModel.getWhatsAppConfig();
+    expect(dbConfig).toEqual({
+      enabled: true,
+      accessToken: "wa-access-token",
+      appSecret: "wa-app-secret",
+      verifyToken: "wa-verify-token",
+      phoneNumberId: "1234567890",
+      businessAccountId: "0987654321",
+      graphApiVersion: "v23.0",
+      phoneNumberMappings: [
+        {
+          phoneNumber: "+15551234567",
+          email: "user@example.com",
+          name: "Test User",
+        },
+      ],
+    });
+
+    expect(fetch).toHaveBeenCalledWith(
+      "https://graph.facebook.com/v23.0/1234567890?fields=id,display_phone_number",
+      expect.objectContaining({
+        method: "GET",
+        headers: { Authorization: "Bearer wa-access-token" },
+      }),
+    );
+    expect(reinitializeMock).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+
+  test("merges partial updates with existing DB config", async () => {
+    await ChatOpsConfigModel.saveWhatsAppConfig({
+      enabled: true,
+      accessToken: "initial-token",
+      appSecret: "initial-secret",
+      verifyToken: "initial-verify",
+      phoneNumberId: "initial-phone",
+      businessAccountId: "initial-business",
+      graphApiVersion: "v23.0",
+      phoneNumberMappings: [
+        {
+          phoneNumber: "+15551234567",
+          email: "initial@example.com",
+        },
+      ],
+    });
+
+    const app = createFastifyInstance();
+    await app.register(chatopsRoutes);
+
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/chatops/config/whatsapp",
+      payload: {
+        enabled: false,
+        phoneNumberMappings: [
+          {
+            phoneNumber: "+15557654321",
+            email: "updated@example.com",
+          },
+        ],
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+
+    const dbConfig = await ChatOpsConfigModel.getWhatsAppConfig();
+    expect(dbConfig).toMatchObject({
+      enabled: false,
+      accessToken: "initial-token",
+      appSecret: "initial-secret",
+      verifyToken: "initial-verify",
+      phoneNumberId: "initial-phone",
+      businessAccountId: "initial-business",
+      graphApiVersion: "v23.0",
+      phoneNumberMappings: [
+        {
+          phoneNumber: "+15557654321",
+          email: "updated@example.com",
+        },
+      ],
+    });
+
+    await app.close();
+  });
+
+  test("rejects invalid credentials when enabled", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        text: () => Promise.resolve("bad token"),
+      }),
+    );
+
+    const app = createFastifyInstance();
+    await app.register(chatopsRoutes);
+
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/chatops/config/whatsapp",
+      payload: {
+        enabled: true,
+        accessToken: "bad-token",
+        appSecret: "wa-app-secret",
+        verifyToken: "wa-verify-token",
+        phoneNumberId: "1234567890",
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
 
     await app.close();
   });

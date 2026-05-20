@@ -99,7 +99,7 @@ export function useCreateChatOpsDmBinding() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (params: {
-      provider: "ms-teams" | "slack";
+      provider: "ms-teams" | "slack" | "whatsapp";
       agentId: string | null;
     }) => {
       const { data, error } = await archestraApiSdk.createChatOpsDmBinding({
@@ -145,7 +145,7 @@ export function useRefreshChatOpsChannelDiscovery() {
   return useMutation({
     mutationFn: async (provider: string) => {
       const { error } = await archestraApiSdk.refreshChatOpsChannelDiscovery({
-        body: { provider: provider as "ms-teams" | "slack" },
+        body: { provider: provider as "ms-teams" | "slack" | "whatsapp" },
       });
       if (error) {
         handleApiError(error);

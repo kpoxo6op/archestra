@@ -109,6 +109,15 @@ function getSourceIcon({
         className="shrink-0 rounded-sm"
       />
     ),
+    "chatops:whatsapp": (
+      <Image
+        src="/icons/whatsapp.svg"
+        alt="WhatsApp"
+        width={12}
+        height={12}
+        className="shrink-0 rounded-sm"
+      />
+    ),
     email: <Mail className="h-3 w-3 shrink-0" />,
     "schedule-trigger": <CalendarClock className="h-3 w-3 shrink-0" />,
     "knowledge:embedding": <Database className="h-3 w-3 shrink-0" />,
